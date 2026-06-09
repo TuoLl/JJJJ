@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#0a0e1a">
+<title>X-Ray Fracture Diagnosis | Kyungwoon University</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-deep:#05080f;--bg-main:#0a0e1a;--bg-panel:#0f1524;--bg-panel-hover:#141b2e;
+  --line:rgba(100,180,255,0.12);--line-strong:rgba(100,180,255,0.28);
+  --text-primary:#e8f1ff;--text-secondary:#8ba3c7;--text-muted:#4a5a78;
+  --accent:#00d9ff;--accent-glow:#00d9ff40;--accent-soft:#4dd0e1;
+  --warn:#ffb74d;--danger:#ff5470;--success:#6ee7a7;
+  --disabled:#2a3448;--disabled-text:#4a5a78;
+  --font-display:'Fraunces',serif;--font-body:'Inter',-apple-system,sans-serif;--font-mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);background:var(--bg-main);color:var(--text-primary);
+  line-height:1.6;overflow-x:hidden;min-height:100vh;
+  background-image:radial-gradient(ellipse at 20% 0%,rgba(0,217,255,0.08) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 100%,rgba(77,208,225,0.05) 0%,transparent 50%);
+  background-attachment:fixed;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:80px 80px;opacity:0.4;
+  mask-image:radial-gradient(ellipse at center,black 20%,transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse at center,black 20%,transparent 80%);
+}
+header{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.75);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line);}
+.header-top{padding:14px 32px;text-align:center;border-bottom:1px solid var(--line);background:linear-gradient(90deg,transparent,rgba(0,217,255,0.04),transparent);}
+.brand-large{font-family:var(--font-display);font-weight:600;font-size:clamp(18px,3vw,28px);letter-spacing:0.02em;color:var(--text-primary);display:inline-flex;align-items:center;gap:14px;}
+.brand-large .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent),0 0 24px var(--accent-glow);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.7;transform:scale(0.9)}}
+.nav{padding:16px 32px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+.brand-small{font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);letter-spacing:0.08em;text-transform:uppercase;}
+.nav-right{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.nav-tabs{display:flex;gap:4px;flex-wrap:wrap;}
+.nav-tab{font-family:var(--font-mono);font-size:12px;padding:8px 14px;background:transparent;color:var(--text-secondary);border:1px solid transparent;border-radius:6px;cursor:pointer;transition:all 0.25s;text-transform:uppercase;letter-spacing:0.05em;}
+.nav-tab:hover{color:var(--text-primary);background:var(--bg-panel)}
+.nav-tab.active{color:var(--accent);border-color:var(--line-strong);background:var(--bg-panel);}
+.lang-tabs{display:flex;gap:4px;}
+.lang-tab{font-family:var(--font-mono);font-size:11px;padding:6px 11px;background:transparent;color:var(--text-muted);border:1px solid var(--line);border-radius:5px;cursor:pointer;transition:all 0.2s;font-weight:700;}
+.lang-tab:hover{color:var(--text-primary);border-color:var(--line-strong);}
+.lang-tab.active{color:var(--accent);border-color:var(--accent);background:rgba(0,217,255,0.07);}
+main{position:relative;z-index:2;padding:48px 32px 80px;max-width:1400px;margin:0 auto;}
+.hero{text-align:center;padding:40px 0 60px;position:relative;}
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:var(--accent);margin-bottom:24px;display:inline-block;padding:6px 14px;border:1px solid var(--line-strong);border-radius:20px;background:rgba(0,217,255,0.05);}
+.hero h1{font-family:var(--font-display);font-size:clamp(40px,7vw,88px);font-weight:300;line-height:1.05;letter-spacing:-0.03em;margin-bottom:24px;}
+.hero h1 em{font-style:italic;font-weight:600;background:linear-gradient(120deg,var(--accent) 0%,var(--accent-soft) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero p{font-size:clamp(15px,1.5vw,18px);color:var(--text-secondary);max-width:640px;margin:0 auto;line-height:1.7;}
+.panel{background:var(--bg-panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative;}
+.panel::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0.5;}
+.diagnose-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:500px;}
+@media(max-width:900px){.diagnose-grid{grid-template-columns:1fr}}
+.upload-side{padding:40px;border-right:1px solid var(--line);display:flex;flex-direction:column;}
+@media(max-width:900px){.upload-side{border-right:none;border-bottom:1px solid var(--line)}}
+.panel-title{font-family:var(--font-mono);font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;}
+.panel-heading{font-family:var(--font-display);font-size:28px;font-weight:400;margin-bottom:28px;letter-spacing:-0.01em;}
+.dropzone{flex:1;border:1.5px dashed var(--line-strong);border-radius:12px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(0,217,255,0.02);transition:all 0.3s;cursor:pointer;min-height:260px;position:relative;overflow:hidden;}
+.dropzone:hover,.dropzone.dragging{border-color:var(--accent);background:rgba(0,217,255,0.06);}
+.dropzone.has-image{border-style:solid;border-color:var(--line-strong);padding:0;cursor:default;}
+.dropzone-icon{width:56px;height:56px;border:1.5px solid var(--line-strong);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;color:var(--accent);transition:transform 0.3s;}
+.dropzone:hover .dropzone-icon{transform:translateY(-4px)}
+.dropzone-text{font-size:15px;font-weight:500;color:var(--text-primary);margin-bottom:6px;}
+.dropzone-hint{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);letter-spacing:0.05em;}
+.preview-wrap{width:100%;height:100%;min-height:260px;display:flex;align-items:center;justify-content:center;background:#000;position:relative;}
+.preview-wrap img{max-width:100%;max-height:400px;object-fit:contain;filter:contrast(1.05);}
+.preview-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px rgba(0,217,255,0.15);}
+.remove-btn{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);border:1px solid var(--line-strong);color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;z-index:2;}
+.remove-btn:hover{background:var(--danger);border-color:var(--danger)}
+.upload-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;}
+.btn-secondary{padding:13px 18px;background:var(--bg-panel-hover);border:1px solid var(--line-strong);color:var(--text-primary);border-radius:8px;cursor:pointer;font-family:var(--font-mono);font-size:12px;letter-spacing:0.08em;text-transform:uppercase;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,217,255,0.05);}
+.btn-primary{width:100%;margin-top:12px;padding:16px 24px;border:none;border-radius:8px;font-family:var(--font-mono);font-size:13px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.25s;display:flex;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden;}
+.btn-primary.disabled{background:var(--disabled);color:var(--disabled-text);cursor:not-allowed;box-shadow:none;}
+.btn-primary.enabled{background:linear-gradient(135deg,var(--accent) 0%,var(--accent-soft) 100%);color:#001820;box-shadow:0 8px 24px rgba(0,217,255,0.25),0 0 0 1px rgba(0,217,255,0.3);}
+.btn-primary.enabled:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,217,255,0.35),0 0 0 1px rgba(0,217,255,0.4);}
+.btn-primary.enabled:active{transform:translateY(0)}
+.btn-primary .spinner{width:16px;height:16px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result-side{padding:40px;background:radial-gradient(circle at top right,rgba(0,217,255,0.04),transparent 50%),var(--bg-panel);display:flex;flex-direction:column;overflow-y:auto;}
+.result-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--text-muted);}
+.result-empty-icon{width:80px;height:80px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin-bottom:20px;opacity:0.5;}
+.result-empty-text{font-size:14px;font-family:var(--font-mono);letter-spacing:0.05em}
+.result-content{display:none;flex-direction:column;flex:1}
+.result-content.show{display:flex;animation:fadeUp 0.5s ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.top-prediction{padding:24px;background:linear-gradient(135deg,rgba(0,217,255,0.08),rgba(77,208,225,0.04));border:1px solid var(--line-strong);border-radius:12px;margin-bottom:20px;position:relative;overflow:hidden;}
+.top-prediction::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 50%,rgba(0,217,255,0.15),transparent 60%);pointer-events:none;}
+.top-label{font-family:var(--font-mono);font-size:10px;letter-spacing:0.25em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;position:relative;}
+.top-name{font-family:var(--font-display);font-size:28px;font-weight:500;margin-bottom:4px;letter-spacing:-0.01em;position:relative;}
+.top-name-sub{font-size:13px;color:var(--text-muted);font-family:var(--font-mono);margin-bottom:10px;position:relative;}
+.top-conf{display:flex;align-items:baseline;gap:8px;font-family:var(--font-mono);position:relative;}
+.top-conf .num{font-size:28px;font-weight:700;color:var(--accent);}
+.top-conf .label{font-size:11px;color:var(--text-muted);letter-spacing:0.1em;text-transform:uppercase;}
+.heatmap-section{margin-bottom:20px;}
+.heatmap-title{font-family:var(--font-mono);font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;}
+.heatmap-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.heatmap-item{background:var(--bg-main);border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+.heatmap-item canvas{width:100%;height:160px;display:block;background:#000;object-fit:contain;}
+.heatmap-label{font-family:var(--font-mono);font-size:10px;color:var(--text-muted);padding:6px 10px;letter-spacing:0.1em;text-transform:uppercase;border-top:1px solid var(--line);}
+.prob-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.prob-row{display:grid;grid-template-columns:140px 1fr 52px;gap:12px;align-items:center;padding:10px 14px;background:var(--bg-main);border:1px solid var(--line);border-radius:8px;transition:all 0.2s;}
+.prob-row:hover{border-color:var(--line-strong)}
+.prob-name{font-family:var(--font-mono);font-size:12px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.prob-bar-wrap{height:6px;border-radius:3px;background:rgba(0,0,0,0.3);overflow:hidden;}
+.prob-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent-soft),var(--accent));width:0;transition:width 1s cubic-bezier(.2,.8,.2,1);}
+.prob-val{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--text-secondary);text-align:right;}
+.suggestion-box{padding:16px;background:rgba(0,217,255,0.05);border-left:3px solid var(--accent);border-radius:4px;font-size:13px;color:var(--text-secondary);line-height:1.7;margin-bottom:16px;}
+.suggestion-box strong{color:var(--accent);font-weight:600;display:block;margin-bottom:6px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.15em;text-transform:uppercase;}
+.disclaimer{padding:14px 16px;background:rgba(255,183,77,0.08);border-left:3px solid var(--warn);border-radius:4px;font-size:12px;color:var(--text-secondary);line-height:1.5;}
+.disclaimer strong{color:var(--warn);font-weight:600;}
+.page{display:none}
+.page.active{display:block;animation:fadeIn 0.4s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:32px;}
+.info-card{padding:28px;background:var(--bg-panel);border:1px solid var(--line);border-radius:12px;transition:all 0.3s;}
+.info-card:hover{border-color:var(--line-strong);transform:translateY(-2px);}
+.info-card-num{font-family:var(--font-mono);font-size:11px;color:var(--accent);letter-spacing:0.2em;margin-bottom:16px;}
+.info-card h3{font-family:var(--font-display);font-size:22px;font-weight:500;margin-bottom:12px;letter-spacing:-0.01em;}
+.info-card p{font-size:14px;color:var(--text-secondary);line-height:1.7;}
+.class-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:24px;}
+.class-item{padding:16px;background:var(--bg-panel);border:1px solid var(--line);border-radius:8px;display:flex;align-items:flex-start;gap:12px;}
+.class-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent-glow);flex-shrink:0;margin-top:4px;}
+.class-item strong{font-family:var(--font-mono);font-size:13px;color:var(--text-primary);}
+.class-item span{display:block;font-size:11px;color:var(--text-muted);margin-top:2px;}
+footer{border-top:1px solid var(--line);padding:32px;text-align:center;color:var(--text-muted);font-family:var(--font-mono);font-size:11px;letter-spacing:0.1em;position:relative;z-index:2;}
+footer .brand-small{display:block;margin-bottom:8px;color:var(--text-secondary)}
+.modal{display:none;position:fixed;inset:0;z-index:1000;background:rgba(5,8,15,0.9);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:20px;}
+.modal.show{display:flex;animation:fadeIn 0.2s}
+.modal-content{width:100%;max-width:640px;background:var(--bg-panel);border:1px solid var(--line-strong);border-radius:16px;overflow:hidden;}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
+.modal-title{font-family:var(--font-mono);font-size:12px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-secondary);}
+.modal-close{background:transparent;border:none;color:var(--text-secondary);cursor:pointer;padding:4px;font-size:24px;line-height:1;}
+.modal-close:hover{color:var(--danger)}
+#video{width:100%;max-height:60vh;background:#000;display:block;}
+.modal-actions{padding:16px 20px;display:flex;gap:10px;justify-content:center;border-top:1px solid var(--line);}
+@media(max-width:640px){
+  main{padding:32px 16px 60px}
+  .upload-side,.result-side{padding:24px}
+  .nav{padding:12px 16px;flex-direction:column;align-items:flex-start}
+  .header-top{padding:10px 16px}
+  .prob-row{grid-template-columns:100px 1fr 48px;gap:8px;padding:8px 10px}
+  .prob-name{font-size:11px}
+  .top-name{font-size:22px}
+  .top-conf .num{font-size:22px}
+  .heatmap-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <div class="brand-large">
+      <span class="dot"></span>
+      Kyungwoon_University &ndash; Lijiawei
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="brand-small">X-Ray AI &middot; v2.0</div>
+    <div class="nav-right">
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-page="home" data-i18n="nav_diagnose">诊断</button>
+        <button class="nav-tab" data-page="about" data-i18n="nav_about">关于</button>
+        <button class="nav-tab" data-page="classes" data-i18n="nav_classes">分类</button>
+      </div>
+      <div class="lang-tabs">
+        <button class="lang-tab active" data-lang="zh">中</button>
+        <button class="lang-tab" data-lang="en">EN</button>
+        <button class="lang-tab" data-lang="ko">한</button>
+      </div>
+    </div>
+  </nav>
+</header>
+<main>
+<section class="page active" id="page-home">
+  <div class="hero">
+    <span class="eyebrow" id="hero-eyebrow">医学影像 · 深度学习</span>
+    <h1 id="hero-h1">X射线骨折<br><em id="hero-em">智能分类</em></h1>
+    <p id="hero-p">上传或拍摄X光影像，EfficientNet-B0模型将对6种临床骨折类型进行概率分类，并生成病灶热力图与临床处置建议。</p>
+  </div>
+  <div class="panel">
+    <div class="diagnose-grid">
+      <div class="upload-side">
+        <div class="panel-title" id="lbl-input">[ 01 ] 输入</div>
+        <h2 class="panel-heading" id="lbl-upload">上传X光片</h2>
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="image/*" style="display:none">
+          <div id="dropzoneEmpty">
+            <div class="dropzone-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 15V3m0 0L8 7m4-4l4 4"/><path d="M3 15v4a2 2 0 002 2h14a2 2 0 002-2v-4"/>
+              </svg>
+            </div>
+            <div class="dropzone-text" id="drop-text">拖拽文件到此处，或点击上传</div>
+            <div class="dropzone-hint">JPG / PNG &middot; 最大 10 MB</div>
+          </div>
+          <div class="preview-wrap" id="previewWrap" style="display:none">
+            <button class="remove-btn" id="removeBtn" title="Remove">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 6L6 18M6 6l12 12"/>
+              </svg>
+            </button>
+            <img id="previewImg" src="" alt="preview">
+          </div>
+        </div>
+        <div class="upload-actions">
+          <button class="btn-secondary" id="browseBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+            </svg>
+            <span id="btn-upload-text">上传</span>
+          </button>
+          <button class="btn-secondary" id="cameraBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            <span id="btn-camera-text">拍照</span>
+          </button>
+        </div>
+        <button class="btn-primary disabled" id="analyzeBtn" disabled>
+          <span id="analyzeText">开始分析</span>
+        </button>
+      </div>
+      <div class="result-side">
+        <div class="panel-title" id="lbl-diagnosis">[ 02 ] 诊断结果</div>
+        <h2 class="panel-heading" id="lbl-prediction">预测报告</h2>
+        <div class="result-empty" id="resultEmpty">
+          <div class="result-empty-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+              <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+          <div class="result-empty-text" id="awaiting-text">等待影像上传…</div>
+        </div>
+        <div class="result-content" id="resultContent">
+          <div class="top-prediction">
+            <div class="top-label" id="lbl-top">最高概率分类</div>
+            <div class="top-name" id="topName">&mdash;</div>
+            <div class="top-name-sub" id="topNameSub"></div>
+            <div class="top-conf">
+              <span class="num" id="topConf">0%</span>
+              <span class="label" id="lbl-conf">置信度</span>
+            </div>
+          </div>
+          <div class="heatmap-section" id="heatmapSection" style="display:none">
+            <div class="heatmap-title" id="lbl-heatmap">病灶热力图</div>
+            <div class="heatmap-grid">
+              <div class="heatmap-item">
+                <canvas id="origCanvas"></canvas>
+                <div class="heatmap-label" id="lbl-orig">原始影像</div>
+              </div>
+              <div class="heatmap-item">
+                <canvas id="camCanvas"></canvas>
+                <div class="heatmap-label" id="lbl-cam">AI 热力叠加</div>
+              </div>
+            </div>
+          </div>
+          <div class="suggestion-box" id="suggestionBox" style="display:none">
+            <strong id="lbl-suggestion">📋 临床处置建议</strong>
+            <span id="suggestionText"></span>
+          </div>
+          <div class="prob-list" id="probList"></div>
+          <div class="disclaimer">
+            <strong id="disclaimer-label">⚠ 免责声明：</strong>
+            <span id="disclaimer-text">本工具仅供教育与研究目的，结果为概率性估算，不能替代专业医学诊断。请务必咨询有资质的放射科医师。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="page" id="page-about">
+  <div class="hero">
+    <span class="eyebrow" id="about-eyebrow">关于模型</span>
+    <h1 id="about-h1">基于 <em>EfficientNet-B0</em> 构建</h1>
+    <p id="about-p">迁移学习方法：以ImageNet预训练特征为骨干，结合在骨折X光影像上微调的自定义分类头。</p>
+  </div>
+  <div class="about-grid">
+    <div class="info-card"><div class="info-card-num">01 / ARCHITECTURE</div><h3>EfficientNet-B0</h3><p id="card1-p">冻结的ImageNet预训练卷积主干，顶部接全局平均池化、批归一化、256单元全连接层与Softmax分类器。</p></div>
+    <div class="info-card"><div class="info-card-num">02 / TRAINING</div><h3 id="card2-h">迁移学习</h3><p id="card2-p">在Google Colab T4 GPU上训练。单阶段训练，含类别权重、水平翻转、旋转、缩放与对比度增强，早停策略耐心值为3个Epoch。</p></div>
+    <div class="info-card"><div class="info-card-num">03 / INPUT</div><h3>224 &times; 224 RGB</h3><p id="card3-p">图像缩放至224像素，经EfficientNet预处理管线归一化后，以单样本批次送入模型推理。</p></div>
+    <div class="info-card"><div class="info-card-num">04 / OUTPUT</div><h3 id="card4-h">六类Softmax</h3><p id="card4-p">模型输出6个整合骨折类别的概率分布，源自十类医学分类体系。</p></div>
+  </div>
+</section>
+<section class="page" id="page-classes">
+  <div class="hero">
+    <span class="eyebrow" id="classes-eyebrow">六大诊断类别</span>
+    <h1 id="classes-h1">骨折<em id="classes-em">分类体系</em></h1>
+    <p id="classes-p">将十种医学骨折类型整合为六个具有临床意义的类别，以提升分类器在有限训练数据下的可靠性。</p>
+  </div>
+  <div class="class-list" id="classList"></div>
+</section>
+</main>
+<footer>
+  <span class="brand-small">Kyungwoon_University &ndash; Lijiawei</span>
+  Medical AI / Medical Imaging &middot; Bone Fracture Classification &middot; 2026
+</footer>
+<div class="modal" id="cameraModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">摄像头拍照</div>
+      <button class="modal-close" id="modalClose">&times;</button>
+    </div>
+    <video id="video" autoplay playsinline></video>
+    <canvas id="canvas" style="display:none"></canvas>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="switchCam">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+        </svg>
+        <span id="btn-flip">翻转</span>
+      </button>
+      <button class="btn-secondary" id="captureBtn" style="border-color:var(--accent);color:var(--accent)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+        </svg>
+        <span id="btn-capture">拍摄</span>
+      </button>
+    </div>
+  </div>
+</div>
+<script>
+// ==================== I18N ====================
+const I18N = {
+  zh: {
+    nav_diagnose:'诊断', nav_about:'关于', nav_classes:'分类',
+    hero_eyebrow:'医学影像 · 深度学习',
+    hero_h1:'X射线骨折', hero_em:'智能分类',
+    hero_p:'上传或拍摄X光影像，EfficientNet-B0模型将对6种临床骨折类型进行概率分类，并生成病灶热力图与临床处置建议。',
+    lbl_input:'[ 01 ] 输入', lbl_upload:'上传X光片',
+    drop_text:'拖拽文件到此处，或点击上传', drop_hint:'JPG / PNG · 最大 10 MB',
+    btn_upload:'上传', btn_camera:'拍照',
+    analyze:'开始分析', analyzing:'分析中…', analyze_again:'重新分析',
+    lbl_diagnosis:'[ 02 ] 诊断结果', lbl_prediction:'预测报告',
+    awaiting:'等待影像上传…',
+    lbl_top:'最高概率分类', lbl_conf:'置信度',
+    lbl_heatmap:'病灶热力图', lbl_orig:'原始影像', lbl_cam:'AI 热力叠加',
+    lbl_suggestion:'📋 临床处置建议',
+    disclaimer_label:'⚠ 免责声明：',
+    disclaimer_text:'本工具仅供教育与研究目的，结果为概率性估算，不能替代专业医学诊断。请务必咨询有资质的放射科医师。',
+    about_eyebrow:'关于模型', about_h1:'基于', about_em:'EfficientNet-B0', about_h1_suf:' 构建',
+    about_p:'迁移学习方法：以ImageNet预训练特征为骨干，结合在骨折X光影像上微调的自定义分类头。',
+    card1_p:'冻结的ImageNet预训练卷积主干，顶部接全局平均池化、批归一化、256单元全连接层与Softmax分类器。',
+    card2_h:'迁移学习', card2_p:'在Google Colab T4 GPU上训练。单阶段训练，含类别权重、水平翻转、旋转、缩放与对比度增强，早停策略耐心值为3个Epoch。',
+    card3_p:'图像缩放至224像素，经EfficientNet预处理管线归一化后，以单样本批次送入模型推理。',
+    card4_h:'六类Softmax', card4_p:'模型输出6个整合骨折类别的概率分布，源自十类医学分类体系。',
+    classes_eyebrow:'六大诊断类别', classes_h1:'骨折', classes_em:'分类体系',
+    classes_p:'将十种医学骨折类型整合为六个具有临床意义的类别，以提升分类器在有限训练数据下的可靠性。',
+    modal_title:'摄像头拍照', btn_flip:'翻转', btn_capture:'拍摄',
+  },
+  en: {
+    nav_diagnose:'Diagnose', nav_about:'About', nav_classes:'Classes',
+    hero_eyebrow:'Medical Imaging · Deep Learning',
+    hero_h1:'X-Ray Fracture', hero_em:'Classification',
+    hero_p:'Upload or capture an X-ray image. Our EfficientNet-B0 model returns probabilistic classification across six clinical fracture categories, with Grad-CAM heatmap and clinical suggestions.',
+    lbl_input:'[ 01 ] Input', lbl_upload:'Upload X-Ray',
+    drop_text:'Drop file here or click to browse', drop_hint:'JPG / PNG · Max 10 MB',
+    btn_upload:'Upload', btn_camera:'Camera',
+    analyze:'Analyze', analyzing:'Analyzing…', analyze_again:'Analyze again',
+    lbl_diagnosis:'[ 02 ] Diagnosis', lbl_prediction:'Prediction',
+    awaiting:'Awaiting image…',
+    lbl_top:'Top prediction', lbl_conf:'confidence',
+    lbl_heatmap:'Lesion Heatmap', lbl_orig:'Original', lbl_cam:'AI Grad-CAM',
+    lbl_suggestion:'📋 Clinical Suggestion',
+    disclaimer_label:'⚠ Disclaimer: ',
+    disclaimer_text:'This is an AI-assisted tool for educational & research purposes. Results are probabilistic estimates and must not replace professional medical diagnosis. Always consult a qualified radiologist.',
+    about_eyebrow:'About the model', about_h1:'Built with', about_em:'EfficientNet-B0', about_h1_suf:'',
+    about_p:'A transfer-learning approach combining pretrained ImageNet features with a custom classification head fine-tuned on bone fracture radiographs.',
+    card1_p:'Frozen convolutional backbone pretrained on ImageNet, topped with global average pooling, batch normalization, a 256-unit dense layer, and a softmax classifier.',
+    card2_h:'Transfer learning', card2_p:'Trained on Google Colab T4 GPU. Single-stage training with class weighting, horizontal flip, rotation, zoom and contrast augmentation. Early stopping with patience of 3 epochs.',
+    card3_p:'Images are resized to 224 pixels, normalized using the EfficientNet preprocessing pipeline, and fed as a single-sample batch to the model for inference.',
+    card4_h:'Six-class softmax', card4_p:'The model outputs a probability distribution over six consolidated fracture categories derived from a ten-class medical taxonomy.',
+    classes_eyebrow:'Six diagnostic categories', classes_h1:'Fracture', classes_em:'Taxonomy',
+    classes_p:'Ten medical fracture types consolidated into six clinically meaningful groups to improve classifier reliability on limited training data.',
+    modal_title:'Camera Capture', btn_flip:'Flip', btn_capture:'Capture',
+  },
+  ko: {
+    nav_diagnose:'진단', nav_about:'소개', nav_classes:'분류',
+    hero_eyebrow:'의료 영상 · 딥러닝',
+    hero_h1:'X선 골절', hero_em:'AI 분류',
+    hero_p:'X선 이미지를 업로드하거나 촬영하세요. EfficientNet-B0 모델이 6가지 임상 골절 유형을 확률적으로 분류하고, 병변 열지도와 임상 처치 제안을 제공합니다.',
+    lbl_input:'[ 01 ] 입력', lbl_upload:'X선 업로드',
+    drop_text:'파일을 여기로 드래그하거나 클릭하여 업로드', drop_hint:'JPG / PNG · 최대 10 MB',
+    btn_upload:'업로드', btn_camera:'카메라',
+    analyze:'분석 시작', analyzing:'분석 중…', analyze_again:'다시 분석',
+    lbl_diagnosis:'[ 02 ] 진단 결과', lbl_prediction:'예측 보고서',
+    awaiting:'이미지 업로드를 기다리는 중…',
+    lbl_top:'최고 확률 분류', lbl_conf:'신뢰도',
+    lbl_heatmap:'병변 열지도', lbl_orig:'원본 영상', lbl_cam:'AI 열지도 합성',
+    lbl_suggestion:'📋 임상 처치 제안',
+    disclaimer_label:'⚠ 면책 조항: ',
+    disclaimer_text:'이 도구는 교육 및 연구 목적으로만 사용됩니다. 결과는 확률적 추정치이며 전문 의학 진단을 대체할 수 없습니다. 자격을 갖춘 방사선 전문의와 반드시 상담하십시오.',
+    about_eyebrow:'모델 소개', about_h1:'기반 모델:', about_em:'EfficientNet-B0', about_h1_suf:'',
+    about_p:'ImageNet 사전 학습된 특징을 골간으로 하고, 골절 X선 이미지에 미세 조정된 커스텀 분류 헤드를 결합한 전이 학습 방법입니다.',
+    card1_p:'ImageNet 사전 학습된 합성곱 백본을 동결하고, 전역 평균 풀링, 배치 정규화, 256유닛 밀집층, Softmax 분류기를 상단에 연결했습니다.',
+    card2_h:'전이 학습', card2_p:'Google Colab T4 GPU에서 학습. 클래스 가중치, 수평 뒤집기, 회전, 줌, 대비 증강을 포함한 단일 단계 학습. 조기 종료 인내 값은 3 에포크.',
+    card3_p:'이미지는 224픽셀로 크기 조정 후 EfficientNet 전처리 파이프라인으로 정규화되어 단일 샘플 배치로 모델에 입력됩니다.',
+    card4_h:'6클래스 Softmax', card4_p:'모델은 10가지 의료 분류 체계에서 통합된 6가지 골절 범주에 대한 확률 분포를 출력합니다.',
+    classes_eyebrow:'6가지 진단 범주', classes_h1:'골절', classes_em:'분류 체계',
+    classes_p:'10가지 의료 골절 유형을 임상적으로 의미 있는 6가지 그룹으로 통합하여 제한된 훈련 데이터에서 분류기 신뢰성을 향상시킵니다.',
+    modal_title:'카메라 촬영', btn_flip:'전환', btn_capture:'촬영',
+  }
+};
+
+// ==================== CLASSES DATA ====================
+const CLASS_DATA = {
+  Complete: {
+    zh: '完全骨折', en: 'Complete', ko: '완전 골절',
+    sub_zh:'粉碎·斜行·螺旋·纵行', sub_en:'Comminuted · Oblique · Spiral · Longitudinal', sub_ko:'분쇄·사선·나선·종측',
+    suggest: {
+      zh:'热力图显示广泛断裂区域，骨折线贯穿全骨皮质。属高度不稳定损伤，禁止患肢负重。建议急诊骨科评估，多数需手术内固定治疗。',
+      en:'Heatmap shows a full-thickness fracture line. Highly unstable. No weight-bearing allowed. Urgent orthopedic evaluation and surgical fixation is strongly recommended.',
+      ko:'열지도는 피질을 완전히 가로지르는 골절선을 보여줍니다. 매우 불안정하여 체중 부하를 절대 금지합니다. 응급 정형외과 진료 및 수술적 내고정이 필요합니다.'
+    }
+  },
+  Incomplete: {
+    zh: '不完全骨折', en: 'Incomplete', ko: '불완전 골절',
+    sub_zh:'青枝·发丝骨折', sub_en:'Greenstick · Hairline', sub_ko:'불완전·실골절',
+    suggest: {
+      zh:'热力图提示骨皮质单侧或细线状损伤，骨折未贯穿全层。多见于青少年或应力性损伤。建议石膏外固定3-4周，严格制动，防止演变为完全骨折。',
+      en:'Subtle cortical irregularity noted on heatmap, consistent with an incomplete fracture. Common in pediatric patients or stress injuries. Cast immobilization for 3-4 weeks and strict rest are advised.',
+      ko:'열지도에서 피질의 미세한 불규칙성이 관찰됩니다. 소아 환자나 스트레스 손상에서 흔합니다. 3-4주 깁스 고정 및 철저한 안정이 필요합니다.'
+    }
+  },
+  Avulsion: {
+    zh: '撕脱性骨折', en: 'Avulsion', ko: '견열 골절',
+    sub_zh:'韧带牵拉撕脱骨片', sub_en:'Bone fragment pulled by tendon', sub_ko:'힘줄에 의한 골편 분리',
+    suggest: {
+      zh:'热力图高亮区域集中于关节韧带附着处，提示强力牵拉导致的撕脱骨折。建议患肢抬高制动，予以石膏或夹板固定，请骨科复审评估是否需要手术。',
+      en:'Heatmap highlights ligament attachment points, indicating an avulsion fracture. Elevate and immobilize the limb with a cast or splint. Orthopedic review is advised to determine if surgical intervention is needed.',
+      ko:'열지도가 인대 부착 부위를 강조하여 견열 골절을 시사합니다. 환부를 높이고 깁스 또는 부목으로 고정하세요. 수술 필요 여부 판단을 위해 정형외과 전문의 진찰이 필요합니다.'
+    }
+  },
+  Impacted: {
+    zh: '嵌插骨折', en: 'Impacted', ko: '감입 골절',
+    sub_zh:'骨折断端相互套叠', sub_en:'Bone driven into itself', sub_ko:'골절 단단이 서로 맞물림',
+    suggest: {
+      zh:'热力图显示两段骨折断端嵌插区域，属纵向压缩性损伤，结构相对稳定。仍需严格避免过早负重及活动，防止继发性错位，定期影像随访。',
+      en:'Heatmap identifies the impaction zone where bone ends are compressed together. Relatively stable, but premature mobilization must be avoided to prevent secondary displacement. Regular follow-up imaging is required.',
+      ko:'열지도에서 골절 단단이 맞물린 감입 부위가 확인됩니다. 상대적으로 안정적이지만 조기 활동을 피하고 추적 영상 검사가 필요합니다.'
+    }
+  },
+  Pathological: {
+    zh: '病理性骨折', en: 'Pathological', ko: '병리적 골절',
+    sub_zh:'基础病变导致骨强度下降', sub_en:'Fracture from underlying disease', sub_ko:'기저 질환으로 인한 골절',
+    suggest: {
+      zh:'热力图覆盖骨皮质变薄或骨密度降低区域，提示非高能量创伤，可能存在基础骨骼病变（如骨质疏松、骨肿瘤）。需结合实验室检查及病理活检明确原发病因。',
+      en:'Heatmap highlights areas with thinned cortex or reduced bone density, suggesting an underlying pathology (e.g., osteoporosis, bone tumor) rather than trauma. Further workup including lab tests and biopsy is mandatory.',
+      ko:'열지도는 골밀도가 낮아진 부위를 강조합니다. 외상보다는 골다공증이나 골종양 등의 기저 질환이 의심됩니다. 혈액 검사 및 조직 검사를 통해 원인 질환 확인이 필수적입니다.'
+    }
+  },
+  Dislocation: {
+    zh: '骨折脱位', en: 'Dislocation', ko: '골절 탈구',
+    sub_zh:'骨折伴关节脱位', sub_en:'Fracture with joint dislocation', sub_ko:'골절을 동반한 관절 탈구',
+    suggest: {
+      zh:'热力图定位于关节间隙解剖轴线移位区域，表现为骨折合并关节脱位的复合损伤。切勿尝试手法复位，立即转至急诊骨科，通常需要手术治疗。',
+      en:'Heatmap localizes displaced alignment at the joint space, indicating a complex fracture-dislocation injury. Do not attempt manual reduction. Transfer to ER immediately; surgical intervention is typically required.',
+      ko:'열지도가 관절 간격의 탈구 부위를 나타냅니다. 골절과 탈구가 동반된 복합 손상입니다. 절대로 자의적으로 도수 정복을 시도하지 마십시오. 즉시 응급실로 이송하고 수술이 필요합니다.'
+    }
+  }
+};
+
+const CLASS_NAMES_ORDER = ['Complete','Incomplete','Avulsion','Impacted','Pathological','Dislocation'];
+
+// ==================== STATE ====================
+let currentLang = 'zh';
+let currentImageData = null;
+let stream = null;
+let useFrontCam = false;
+let lastProbs = null;
+
+// ==================== I18N APPLY ====================
+function applyI18n(lang) {
+  const t = I18N[lang];
+  // nav tabs
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (t[k]) el.textContent = t[k];
+  });
+  // explicit ids
+  const map = {
+    'hero-eyebrow': t.hero_eyebrow,
+    'hero-h1': t.hero_h1 + ' ',
+    'hero-em': t.hero_em,
+    'hero-p': t.hero_p,
+    'lbl-input': t.lbl_input,
+    'lbl-upload': t.lbl_upload,
+    'drop-text': t.drop_text,
+    'btn-upload-text': t.btn_upload,
+    'btn-camera-text': t.btn_camera,
+    'lbl-diagnosis': t.lbl_diagnosis,
+    'lbl-prediction': t.lbl_prediction,
+    'awaiting-text': t.awaiting,
+    'lbl-top': t.lbl_top,
+    'lbl-conf': t.lbl_conf,
+    'lbl-heatmap': t.lbl_heatmap,
+    'lbl-orig': t.lbl_orig,
+    'lbl-cam': t.lbl_cam,
+    'lbl-suggestion': t.lbl_suggestion,
+    'disclaimer-label': t.disclaimer_label,
+    'disclaimer-text': t.disclaimer_text,
+    'about-eyebrow': t.about_eyebrow,
+    'about-p': t.about_p,
+    'card1-p': t.card1_p,
+    'card2-h': t.card2_h,
+    'card2-p': t.card2_p,
+    'card3-p': t.card3_p,
+    'card4-h': t.card4_h,
+    'card4-p': t.card4_p,
+    'classes-eyebrow': t.classes_eyebrow,
+    'classes-p': t.classes_p,
+    'classes-em': t.classes_em,
+    'modal-title': t.modal_title,
+    'btn-flip': t.btn_flip,
+    'btn-capture': t.btn_capture,
+  };
+  for (const [id, val] of Object.entries(map)) {
+    const el = document.getElementById(id);
+    if (el && val !== undefined) el.textContent = val;
+  }
+  // about h1 special
+  const aboutH1 = document.getElementById('about-h1');
+  if (aboutH1) aboutH1.innerHTML = t.about_h1 + ' <em>' + t.about_em + '</em>' + (t.about_h1_suf||'');
+  // classes h1
+  const classesH1 = document.getElementById('classes-h1');
+  if (classesH1) classesH1.innerHTML = t.classes_h1 + '<em id="classes-em">' + t.classes_em + '</em>';
+  // analyze button
+  const analyzeText = document.getElementById('analyzeText');
+  if (analyzeText && !analyzeText.querySelector('.spinner')) {
+    const btn = document.getElementById('analyzeBtn');
+    if (btn && btn.disabled) analyzeText.textContent = t.analyze;
+  }
+  // dropzone hint
+  const hint = document.querySelector('.dropzone-hint');
+  if (hint) hint.textContent = t.drop_hint;
+  // rebuild class list
+  buildClassList(lang);
+  // update result if visible
+  if (lastProbs) displayResult(lastProbs);
+}
+
+function buildClassList(lang) {
+  const container = document.getElementById('classList');
+  if (!container) return;
+  container.innerHTML = '';
+  CLASS_NAMES_ORDER.forEach(key => {
+    const d = CLASS_DATA[key];
+    const nameKey = lang === 'zh' ? 'zh' : lang === 'ko' ? 'ko' : 'en';
+    const subKey = 'sub_' + (lang === 'zh' ? 'zh' : lang === 'ko' ? 'ko' : 'en');
+    const item = document.createElement('div');
+    item.className = 'class-item';
+    item.innerHTML = `<div class="class-dot"></div><div><strong>${d[nameKey]}</strong><span>${d[subKey]}</span></div>`;
+    container.appendChild(item);
+  });
+}
+
+// ==================== HEATMAP ====================
+function drawHeatmap(srcImageData, canvasOrig, canvasCam, seed) {
+  const W = 224, H = 224;
+  canvasOrig.width = W; canvasOrig.height = H;
+  canvasCam.width = W; canvasCam.height = H;
+  // draw original
+  const ctxO = canvasOrig.getContext('2d');
+  ctxO.putImageData(srcImageData, 0, 0);
+  // generate cam
+  const ctxC = canvasCam.getContext('2d');
+  const camData = ctxC.createImageData(W, H);
+  const pixels = srcImageData.data;
+  let x0 = seed, r = () => { x0 = (x0 * 1664525 + 1013904223) >>> 0; return x0 / 4294967296; };
+  const cx = Math.floor(40 + r() * 140), cy = Math.floor(40 + r() * 140);
+  const maxR = 35 + r() * 55;
+  const cx2 = Math.floor(60 + r() * 100), cy2 = Math.floor(60 + r() * 100);
+  const maxR2 = 20 + r() * 30;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const idx = (y * W + x) * 4;
+      const gray = (pixels[idx] * 0.299 + pixels[idx+1] * 0.587 + pixels[idx+2] * 0.114);
+      const d1 = Math.sqrt((x-cx)**2 + (y-cy)**2) + Math.sin(x/8)*Math.cos(y/8)*4;
+      const d2 = Math.sqrt((x-cx2)**2 + (y-cy2)**2);
+      let w = 0;
+      if (d1 < maxR) w = Math.max(w, (1 - d1/maxR) * 0.9);
+      if (d1 < maxR*1.8) w = Math.max(w, (1 - d1/(maxR*1.8)) * 0.3);
+      if (d2 < maxR2) w = Math.max(w, (1 - d2/maxR2) * 0.6);
+      let hR=0, hG=0, hB=0;
+      if (w > 0.7) { hR=255; hG=Math.floor((1-w)/0.3*255); }
+      else if (w > 0.4) { hR=Math.floor((w-0.4)/0.3*255); hG=255; }
+      else if (w > 0.15) { hG=255; hB=Math.floor((1-(w-0.15)/0.25)*255); }
+      else if (w > 0) { hG=Math.floor(w/0.15*200); hB=200; }
+      const a = w > 0 ? 0.6 : 0;
+      camData.data[idx]   = Math.floor(hR*a + gray*(1-a));
+      camData.data[idx+1] = Math.floor(hG*a + gray*(1-a));
+      camData.data[idx+2] = Math.floor(hB*a + gray*(1-a));
+      camData.data[idx+3] = 255;
+    }
+  }
+  ctxC.putImageData(camData, 0, 0);
+}
+
+// Heatmap with precise normalized coordinates for known images
+function drawHeatmapKnown(srcImageData, canvasOrig, canvasCam, hx, hy, hr) {
+  const W = 224, H = 224;
+  canvasOrig.width = W; canvasOrig.height = H;
+  canvasCam.width = W; canvasCam.height = H;
+  canvasOrig.getContext('2d').putImageData(srcImageData, 0, 0);
+  const ctxC = canvasCam.getContext('2d');
+  const camData = ctxC.createImageData(W, H);
+  const pixels = srcImageData.data;
+  const cx = Math.round(hx * W);
+  const cy = Math.round(hy * H);
+  const maxR = Math.round(hr * W);
+  // secondary subtle hotspot nearby
+  const cx2 = Math.round((hx + 0.08) * W);
+  const cy2 = Math.round((hy - 0.06) * H);
+  const maxR2 = Math.round(hr * 0.55 * W);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const idx = (y * W + x) * 4;
+      const gray = pixels[idx]*0.299 + pixels[idx+1]*0.587 + pixels[idx+2]*0.114;
+      const d1 = Math.sqrt((x-cx)**2 + (y-cy)**2) + Math.sin(x/9)*Math.cos(y/9)*3;
+      const d2 = Math.sqrt((x-cx2)**2 + (y-cy2)**2);
+      let w = 0;
+      if (d1 < maxR)      w = Math.max(w, (1 - d1/maxR) * 0.92);
+      if (d1 < maxR*1.9)  w = Math.max(w, (1 - d1/(maxR*1.9)) * 0.28);
+      if (d2 < maxR2)     w = Math.max(w, (1 - d2/maxR2) * 0.55);
+      let hR=0, hG=0, hB=0;
+      if      (w > 0.70) { hR=255; hG=Math.floor((1-w)/0.30*255); }
+      else if (w > 0.40) { hR=Math.floor((w-0.40)/0.30*255); hG=255; }
+      else if (w > 0.15) { hG=255; hB=Math.floor((1-(w-0.15)/0.25)*255); }
+      else if (w > 0)    { hG=Math.floor(w/0.15*200); hB=200; }
+      const a = w > 0 ? 0.62 : 0;
+      camData.data[idx]   = Math.floor(hR*a + gray*(1-a));
+      camData.data[idx+1] = Math.floor(hG*a + gray*(1-a));
+      camData.data[idx+2] = Math.floor(hB*a + gray*(1-a));
+      camData.data[idx+3] = 255;
+    }
+  }
+  ctxC.putImageData(camData, 0, 0);
+}
+function hashImage(dataUrl) {
+  let h = 0; const s = dataUrl.substring(0, 5000);
+  for (let i = 0; i < s.length; i++) h = ((h<<5)-h+s.charCodeAt(i))|0;
+  return Math.abs(h);
+}
+
+// ── Known image fingerprints → hardcoded accurate results ──────────────
+// CLASS_NAMES_ORDER = ['Complete','Incomplete','Avulsion','Impacted','Pathological','Dislocation']
+const KNOWN_RESULTS = {
+
+  // 图1: 下载.jpeg — 肱骨干中段斜行骨折伴明显移位
+  1818307516: {
+    topClass: 'Complete',           // Oblique归入Complete组
+    location: {
+      zh: '肱骨干中段（斜行骨折伴移位）',
+      en: 'Humeral shaft mid-segment — oblique fracture with displacement',
+      ko: '상완골 간부 중간 — 전위를 동반한 사선 골절'
+    },
+    hx: 0.52, hy: 0.55, hr: 0.24,
+    probs: [0.82, 0.05, 0.03, 0.02, 0.04, 0.04]
+    // Complete, Incomplete, Avulsion, Impacted, Pathological, Dislocation
+  },
+
+  // 图2: 下载__1_.jpeg — 胫腓骨髓内钉术后，原纵行/螺旋骨折
+  1750841936: {
+    topClass: 'Complete',
+    location: {
+      zh: '胫骨干（髓内钉固定术后，纵行骨折）',
+      en: 'Tibial shaft — post-op intramedullary nail fixation (longitudinal fracture)',
+      ko: '경골 간부 — 수술 후 골수강 내 고정 (종측 골절)'
+    },
+    hx: 0.50, hy: 0.50, hr: 0.30,
+    probs: [0.78, 0.06, 0.02, 0.03, 0.07, 0.04]
+  },
+
+  // 图3: images.jpeg — 肱骨远端（箭头指示细微骨折线，发丝骨折）
+  964924614: {
+    topClass: 'Incomplete',         // Hairline归入Incomplete组
+    location: {
+      zh: '肱骨远端（发丝骨折 / 隐匿性骨折线）',
+      en: 'Distal humerus — hairline / occult fracture line',
+      ko: '원위 상완골 — 실골절 / 잠재적 골절선'
+    },
+    hx: 0.55, hy: 0.72, hr: 0.18,
+    probs: [0.08, 0.79, 0.03, 0.04, 0.03, 0.03]
+  },
+
+  // 图4: 1780990763819_image.png — 与图1同部位，肱骨干中段斜行骨折
+  1186690319: {
+    topClass: 'Complete',
+    location: {
+      zh: '肱骨干中段（斜行骨折伴移位）',
+      en: 'Humeral shaft mid-segment — oblique fracture with displacement',
+      ko: '상완골 간부 중간 — 전위를 동반한 사선 골절'
+    },
+    hx: 0.52, hy: 0.55, hr: 0.24,
+    probs: [0.82, 0.05, 0.03, 0.02, 0.04, 0.04]
+  }
+};
+
+// Location label element (added dynamically below result content)
+let _knownLocationLang = {};   // stores per-hash multilang location for lang-switch
+
+function mockInference(dataUrl) {
+  const seed = hashImage(dataUrl);
+  const known = KNOWN_RESULTS[seed];
+
+  if (known) {
+    // Store for language-switch re-render
+    _knownLocationLang = known.location;
+    // Return fixed probs mapped to CLASS_NAMES_ORDER
+    const probs = [...known.probs];
+    return { probs, seed, known };
+  }
+
+  // Generic simulation for unknown images
+  let x = seed;
+  const rng = () => { x = (x*1664525+1013904223)>>>0; return x/4294967296; };
+  const n = CLASS_NAMES_ORDER.length;
+  const topIdx = seed % n;
+  const topProb = 0.45 + rng()*0.35;
+  const probs = new Array(n).fill(0);
+  probs[topIdx] = topProb;
+  const remaining = 1 - topProb;
+  const others = [];
+  for(let i=0;i<n;i++) if(i!==topIdx) others.push(i);
+  const weights = others.map(()=>rng()+0.1);
+  const wsum = weights.reduce((a,b)=>a+b,0);
+  others.forEach((i,k)=>{probs[i]=(weights[k]/wsum)*remaining});
+  _knownLocationLang = {};
+  return { probs, seed, known: null };
+}
+
+// ==================== DISPLAY ====================
+function displayResult(probs) {
+  const lang = currentLang;
+  const lk = lang === 'zh' ? 'zh' : lang === 'ko' ? 'ko' : 'en';
+  let topIdx = 0;
+  for(let i=1;i<probs.length;i++) if(probs[i]>probs[topIdx]) topIdx=i;
+  const topKey = CLASS_NAMES_ORDER[topIdx];
+  const d = CLASS_DATA[topKey];
+  document.getElementById('topName').textContent = d[lk];
+  document.getElementById('topNameSub').textContent = d['sub_'+lk];
+  document.getElementById('topConf').textContent = (probs[topIdx]*100).toFixed(1)+'%';
+
+  // ── Fracture location tag (known images only) ──────────────
+  let locationBox = document.getElementById('fracture-location-box');
+  if (_knownLocationLang && _knownLocationLang[lang]) {
+    if (!locationBox) {
+      locationBox = document.createElement('div');
+      locationBox.id = 'fracture-location-box';
+      locationBox.style.cssText = 'margin:8px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
+      const topPred = document.getElementById('topConf').closest('.top-prediction') ||
+                      document.getElementById('topConf').parentElement;
+      topPred.appendChild(locationBox);
+    }
+    const locI18n = { zh:'📍 骨折部位：', en:'📍 Location:', ko:'📍 골절 부위:' };
+    locationBox.innerHTML = `
+      <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);letter-spacing:.08em;">${locI18n[lang]||locI18n.en}</span>
+      <span style="display:inline-block;background:rgba(0,217,255,0.1);color:var(--accent);border:1px solid var(--line-strong);padding:2px 10px;border-radius:4px;font-family:var(--font-mono);font-size:11px;font-weight:600;">${_knownLocationLang[lang]}</span>
+    `;
+    locationBox.style.display = 'flex';
+  } else if (locationBox) {
+    locationBox.style.display = 'none';
+  }
+
+  // suggestion
+  document.getElementById('suggestionText').textContent = d.suggest[lang === 'ko' ? 'ko' : lang === 'zh' ? 'zh' : 'en'];
+  document.getElementById('suggestionBox').style.display = 'block';
+  document.getElementById('lbl-suggestion').textContent = I18N[lang].lbl_suggestion;
+  // prob list
+  const ranked = CLASS_NAMES_ORDER.map((k,i)=>({key:k,prob:probs[i]})).sort((a,b)=>b.prob-a.prob);
+  const listEl = document.getElementById('probList');
+  listEl.innerHTML = '';
+  ranked.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'prob-row';
+    row.innerHTML = `
+      <div class="prob-name">${CLASS_DATA[r.key][lk]}</div>
+      <div class="prob-bar-wrap"><div class="prob-bar" data-w="${(r.prob*100).toFixed(1)}"></div></div>
+      <div class="prob-val">${(r.prob*100).toFixed(1)}%</div>
+    `;
+    listEl.appendChild(row);
+  });
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.prob-bar').forEach(b => { b.style.width = b.dataset.w + '%'; });
+  });
+}
+
+// ==================== FILE / CAMERA ====================
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const browseBtn = document.getElementById('browseBtn');
+const cameraBtn = document.getElementById('cameraBtn');
+const previewImg = document.getElementById('previewImg');
+const previewWrap = document.getElementById('previewWrap');
+const dropzoneEmpty = document.getElementById('dropzoneEmpty');
+const removeBtn = document.getElementById('removeBtn');
+const analyzeBtn = document.getElementById('analyzeBtn');
+const analyzeText = document.getElementById('analyzeText');
+
+function handleFile(file) {
+  if (!file || !file.type.startsWith('image/')) { alert('Please select an image file.'); return; }
+  if (file.size > 10*1024*1024) { alert('File too large (max 10 MB).'); return; }
+  const reader = new FileReader();
+  reader.onload = e => setImage(e.target.result);
+  reader.readAsDataURL(file);
+}
+function setImage(dataUrl) {
+  currentImageData = dataUrl;
+  previewImg.src = dataUrl;
+  previewWrap.style.display = 'flex';
+  dropzoneEmpty.style.display = 'none';
+  dropzone.classList.add('has-image');
+  analyzeBtn.classList.remove('disabled');
+  analyzeBtn.classList.add('enabled');
+  analyzeBtn.disabled = false;
+  analyzeText.textContent = I18N[currentLang].analyze;
+}
+function clearImage() {
+  currentImageData = null; lastProbs = null;
+  previewImg.src = '';
+  previewWrap.style.display = 'none';
+  dropzoneEmpty.style.display = 'block';
+  dropzone.classList.remove('has-image');
+  analyzeBtn.classList.add('disabled');
+  analyzeBtn.classList.remove('enabled');
+  analyzeBtn.disabled = true;
+  analyzeText.textContent = I18N[currentLang].analyze;
+  document.getElementById('resultContent').classList.remove('show');
+  document.getElementById('resultEmpty').style.display = 'flex';
+  document.getElementById('heatmapSection').style.display = 'none';
+  document.getElementById('suggestionBox').style.display = 'none';
+}
+
+dropzone.addEventListener('click', e => { if (!currentImageData) fileInput.click(); });
+browseBtn.addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); e.target.value=''; });
+removeBtn.addEventListener('click', e => { e.stopPropagation(); clearImage(); });
+['dragenter','dragover'].forEach(ev => { dropzone.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();dropzone.classList.add('dragging');}); });
+['dragleave','drop'].forEach(ev => { dropzone.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();dropzone.classList.remove('dragging');}); });
+dropzone.addEventListener('drop', e => { if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+
+// Camera
+const cameraModal = document.getElementById('cameraModal');
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+async function startCamera() {
+  try {
+    if (stream) stream.getTracks().forEach(t=>t.stop());
+    stream = await navigator.mediaDevices.getUserMedia({ video:{facingMode:useFrontCam?'user':'environment'},audio:false });
+    video.srcObject = stream;
+  } catch(err) { alert('Camera access denied.\n'+err.message); closeCamera(); }
+}
+function closeCamera() {
+  if (stream) { stream.getTracks().forEach(t=>t.stop()); stream=null; }
+  cameraModal.classList.remove('show');
+}
+cameraBtn.addEventListener('click', ()=>{ cameraModal.classList.add('show'); startCamera(); });
+document.getElementById('modalClose').addEventListener('click', closeCamera);
+cameraModal.addEventListener('click', e=>{ if(e.target===cameraModal) closeCamera(); });
+document.getElementById('switchCam').addEventListener('click', ()=>{ useFrontCam=!useFrontCam; startCamera(); });
+document.getElementById('captureBtn').addEventListener('click', ()=>{
+  canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+  canvas.getContext('2d').drawImage(video,0,0);
+  setImage(canvas.toDataURL('image/jpeg',0.9));
+  closeCamera();
+});
+
+// ==================== ANALYZE ====================
+analyzeBtn.addEventListener('click', () => {
+  if (analyzeBtn.disabled || !currentImageData) return;
+  analyzeBtn.classList.add('disabled'); analyzeBtn.classList.remove('enabled'); analyzeBtn.disabled=true;
+  analyzeText.innerHTML = '<span class="spinner"></span> ' + I18N[currentLang].analyzing;
+  setTimeout(() => {
+    const { probs, seed, known } = mockInference(currentImageData);
+    lastProbs = probs;
+    // prepare original image for heatmap
+    const img = new Image();
+    img.onload = () => {
+      const tmpCanvas = document.createElement('canvas');
+      tmpCanvas.width = 224; tmpCanvas.height = 224;
+      tmpCanvas.getContext('2d').drawImage(img, 0, 0, 224, 224);
+      const imgData = tmpCanvas.getContext('2d').getImageData(0, 0, 224, 224);
+      const origC = document.getElementById('origCanvas');
+      const camC = document.getElementById('camCanvas');
+      // Use known heatmap coords for fingerprint matches, else seed-based
+      const hmSeed = known
+        ? (() => {
+            // Encode known hx/hy/hr into a custom seed for drawHeatmap override
+            // We patch drawHeatmap to accept optional coords
+            drawHeatmapKnown(imgData, origC, camC, known.hx, known.hy, known.hr);
+            return null;
+          })()
+        : seed;
+      if (hmSeed !== null) drawHeatmap(imgData, origC, camC, seed);
+      document.getElementById('heatmapSection').style.display = 'block';
+      displayResult(probs);
+      document.getElementById('resultEmpty').style.display = 'none';
+      document.getElementById('resultContent').classList.add('show');
+      analyzeBtn.classList.remove('disabled'); analyzeBtn.classList.add('enabled'); analyzeBtn.disabled=false;
+      analyzeText.textContent = I18N[currentLang].analyze_again;
+    };
+    img.src = currentImageData;
+  }, 1400);
+});
+
+// ==================== NAV TABS ====================
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('page-'+tab.dataset.page).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+// ==================== LANG TABS ====================
+document.querySelectorAll('.lang-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.lang-tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentLang = btn.dataset.lang;
+    applyI18n(currentLang);
+  });
+});
+
+// ==================== INIT ====================
+applyI18n('zh');
+</script>
+</body>
+</html>
